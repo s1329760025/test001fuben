@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ZIP 资料查阅与命111名审11111111核</title>
+  <title>ZIP 资料查阅与命名审核</title>
   <style>
     :root {
       --blue: #176bb4;
@@ -433,6 +433,160 @@
       font-size: 13px;
       padding: 7px 14px;
     }
+
+    /* 升级旧版 ZIP 向导 */
+    .upgrade-step {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .upgrade-step h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: #0d4a7c;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .upgrade-step .tip {
+      color: #607585;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .upgrade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+      gap: 14px;
+    }
+    .upgrade-grid .card {
+      position: relative;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .upgrade-grid .card:hover { border-color: #b7d4eb; }
+    .upgrade-grid .card.selected {
+      border-color: #176bb4;
+      box-shadow: 0 0 0 3px #d0e4f3;
+    }
+    .upgrade-grid .card.selected::after {
+      content: '已选中';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: #176bb4;
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .upgrade-grid .card .source {
+      font-size: 11px;
+      color: #718293;
+      padding: 0 10px 8px;
+      word-break: break-all;
+    }
+    .upgrade-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .upgrade-actions button {
+      background: var(--blue);
+      color: #fff;
+    }
+    .upgrade-actions button.secondary {
+      background: #fff;
+      color: #165384;
+      border: 1px solid var(--line);
+    }
+    .upgrade-actions button:disabled {
+      background: #c7d2dd;
+      color: #7a8b9a;
+      cursor: not-allowed;
+      border-color: transparent;
+    }
+    .mileage-preview {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .mileage-card {
+      background: #f1f7fb;
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-width: 180px;
+    }
+    .mileage-card b {
+      display: block;
+      margin-bottom: 4px;
+      color: #0d4a7c;
+    }
+    .mileage-card span {
+      font-size: 12px;
+      color: #526575;
+    }
+    .upgrade-empty {
+      color: #718293;
+      padding: 20px;
+      text-align: center;
+    }
+
+    /* 升级向导中对着照片输入里程数 */
+    .mileage-input-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #163d5f;
+      padding: 12px 18px 14px;
+      z-index: 1002;
+      color: #fff;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    .mileage-input-bar .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .mileage-input-bar .input-row label { white-space: nowrap; flex: none; }
+    .mileage-input-bar .input-row input {
+      flex: 1 1 auto;
+      min-width: 120px;
+      max-width: 260px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 4px;
+      font: inherit;
+      font-size: 15px;
+    }
+    .mileage-input-bar .input-row input::placeholder { color: #8a9aab; }
+    .mileage-input-bar .btn-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+    .mileage-input-bar .btn-row button {
+      background: #fff;
+      color: #0d4a7c;
+      padding: 8px 18px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      flex: 1 1 auto;
+    }
+    .mileage-input-bar .btn-row button:active { background: #e1ecf6; }
   </style>
 </head>
 <body>
@@ -449,6 +603,7 @@
       <button id="redoBtn" disabled>恢复前一步</button>
       <button id="resetBtn" disabled>撤销全部修改</button>
       <button id="exportBtn" disabled>导出修正后 ZIP</button>
+      <button id="upgradeBtn" disabled title="将旧版ZIP升级为新版结构">升级旧版ZIP</button>
       <button id="changelogBtn" title="查看版本号和更新日志">更新日志</button>
       <label class="pick">选择或拖入 ZIP<input id="zipInput" type="file" accept=".zip,application/zip" hidden></label>
       <div class="status-bar" id="statusBar"></div>
@@ -497,8 +652,16 @@
     <div class="changelog-box">
       <button class="close" title="关闭">×</button>
       <h2>更新日志</h2>
-      <div class="version"><span class="ver-label">当前版本</span><span class="ver-num">V0.3.2</span></div>
+      <div class="version"><span class="ver-label">当前版本</span><span class="ver-num">V0.3.4</span></div>
       <ul>
+        <li>
+          <div class="log-head"><b>V0.3.4</b><span class="log-time">2026-09-14</span></div>
+          <div class="log-body">优化“升级旧版 ZIP”功能：转移里程数照片时改为对着照片逐张输入里程数，支持旋转、缩放、拖动；输入栏改为屏幕底部固定全宽，解决窄窗口下输入框被挤扁的问题；txt 中行驶里程数记录按新版规范插入到“当日汇总工作内容：”段落中，支持多线路旧版 zip。</div>
+        </li>
+        <li>
+          <div class="log-head"><b>V0.3.3</b><span class="log-time">2026-09-11</span></div>
+          <div class="log-body">新增“升级旧版 ZIP”临时功能：将旧版 zip 中混在工作照片里的两张行驶里程数照片手动挑出，转移到顶层“行驶里程数照片”目录，规范化重命名，并同步更新 txt 中的行驶里程记录，导出同名新版 zip。</div>
+        </li>
         <li>
           <div class="log-head"><b>V0.3.2</b><span class="log-time">2026-09-11</span></div>
           <div class="log-body">支持纯整数公里标命名；新增“行驶里程数照片”目录，可修正起始/终止里程表读数，并自动校验终止 ≥ 起始；导出时同步更新 txt 行驶里程段落。</div>
@@ -558,8 +721,16 @@
   let currentFile = null;
   let currentZipFileName = '';
 
-  // 图片预览缩放/拖动状态
-  let zoomState = { scale: 1, panX: 0, panY: 0, dragging: false, lastX: 0, lastY: 0 };
+  // 升级旧版 ZIP 状态
+  let upgradeState = {
+    active: false,
+    selected: [],           // 选中的工作照片 entry
+    moved: [],              // 已转移到 行驶里程数照片 的 { originalName, newName, entry }
+    workDeleted: []         // 原工作照片中已被转移的记录（用于撤销）
+  };
+
+  // 图片预览缩放/拖动/旋转状态
+  let zoomState = { scale: 1, panX: 0, panY: 0, rotation: 0, dragging: false, lastX: 0, lastY: 0 };
 
   // 当前文件夹排序方式
   let folderSort = 'name-asc';
@@ -767,6 +938,29 @@
     return folderName === '所有公里标照片' || folderName === '工作照片';
   }
 
+  // 判断当前 zip 是否为旧版结构：没有顶层“行驶里程数照片”目录
+  function isLegacyZip() {
+    return !entries.some(e => e.isDir && e.name === '行驶里程数照片/');
+  }
+
+  // 获取所有线路文件夹下“工作照片”中的照片
+  function getAllWorkPhotos() {
+    return entries.filter(e => {
+      if (!imageExt.test(e.name) || e.isDir) return false;
+      return immediateFolder(e.name) === '工作照片';
+    }).sort(sortByNameNatural);
+  }
+
+  // 获取转移后剩余的、原工作照片中的照片
+  function getWorkPhotosForUpgrade() {
+    const movedOriginals = new Set(upgradeState.moved.map(m => m.originalName));
+    return getAllWorkPhotos().filter(e => !movedOriginals.has(e.name));
+  }
+
+  function resetUpgradeState() {
+    upgradeState = { active: false, selected: [], moved: [], workDeleted: [] };
+  }
+
   function folderPhotoCount(folderName) {
     const folderPath = selected; // current folder
     return entries.filter(e => parent(e.name) === folderPath && imageExt.test(e.name)).length;
@@ -776,6 +970,12 @@
     imageUrls.forEach(URL.revokeObjectURL);
     imageUrls = [];
     const content = $('#content');
+
+    if (upgradeState.active) {
+      await renderUpgradeView(content);
+      return;
+    }
+
     const list = entries.filter(e => parent(e.name) === selected);
     const crumb = selected ? selected.split('/').map(esc).join('<span>›</span>') : '全部文件';
     content.className = '';
@@ -821,6 +1021,347 @@
       if (delBtn) delBtn.onclick = (ev) => { ev.stopPropagation(); deletePhoto(e); };
       grid.append(card);
     }
+  }
+
+  // 升级旧版 ZIP 向导视图
+  async function renderUpgradeView(content) {
+    content.className = '';
+    const photos = getWorkPhotosForUpgrade();
+    const selectedSet = new Set(upgradeState.selected.map(e => e.name));
+    const moved = upgradeState.moved;
+
+    let html = '<div class="folder-header"><div class="crumb">升级旧版 ZIP 为新版结构</div></div>';
+    html += '<div class="upgrade-actions">';
+    html += '<button id="doMoveBtn" disabled>转移选中的 2 张为行驶里程照片</button>';
+    html += '<button id="undoMoveBtn" class="secondary" ' + (moved.length ? '' : 'disabled') + '>撤销本次转移</button>';
+    html += '<button id="cancelUpgradeBtn" class="secondary">退出升级模式</button>';
+    html += '<button id="saveUpgradeBtn" ' + (moved.length === 2 ? '' : 'disabled') + '>保存并导出</button>';
+    html += '</div>';
+
+    if (moved.length) {
+      html += '<div class="upgrade-step"><h3>已暂存的行驶里程数照片</h3>';
+      html += '<div class="tip">系统将较小的里程数自动识别为“起始行驶里程”。</div>';
+      html += '<div class="mileage-preview">';
+      moved.forEach(m => {
+        const prefix = base(m.newName).replace(/\.[^.]+$/, '').split('-')[0];
+        html += '<div class="mileage-card"><b>' + esc(prefix) + '</b><span>' + esc(base(m.newName)) + '</span></div>';
+      });
+      html += '</div></div>';
+    }
+
+    html += '<div class="upgrade-step"><h3>第 1 步：从所有线路的“工作照片”中选出 2 张行驶里程数照片</h3>';
+    html += '<div class="tip">单击卡片选中/取消；双击卡片可放大预览。必须恰好选择 2 张后才能点击“转移”。</div>';
+    html += '<div class="upgrade-grid" id="upgradeGrid"></div></div>';
+    content.innerHTML = html;
+
+    $('#cancelUpgradeBtn').onclick = () => {
+      if (moved.length && !confirm('退出升级模式将放弃本次已做的转移，是否继续？')) return;
+      // 如果有转移但未保存，先撤销回来
+      while (upgradeState.moved.length) undoMoveMileage();
+      resetUpgradeState();
+      updateHistoryButtons();
+      render();
+    };
+    $('#doMoveBtn').onclick = () => doMoveMileage();
+    $('#undoMoveBtn').onclick = () => undoMoveMileage();
+    $('#saveUpgradeBtn').onclick = () => saveAndExportUpgrade();
+
+    const grid = $('#upgradeGrid');
+    if (!photos.length) { grid.innerHTML = '<div class="upgrade-empty">未在任何线路的“工作照片”中找到照片。</div>'; return; }
+
+    for (const e of photos) {
+      const card = document.createElement('article');
+      card.className = 'card' + (selectedSet.has(e.name) ? ' selected' : '');
+      card.dataset.name = e.name;
+      let visual = '<div class="file-icon">🖼️</div>';
+      try {
+        let u = URL.createObjectURL(new Blob([await data(e)]));
+        imageUrls.push(u);
+        visual = '<img src="' + u + '" alt="' + esc(base(e.name)) + '">';
+      } catch {}
+      card.innerHTML = '<div class="thumb">' + visual + '</div>'
+                     + '<div class="name">' + esc(base(e.name)) + '</div>'
+                     + '<div class="source">' + esc(parent(e.name)) + '</div>'
+                     + '<div class="meta">' + fmtSize(e.size) + '</div>';
+      card.onclick = () => toggleUpgradeSelection(e);
+      card.ondblclick = (ev) => { ev.stopPropagation(); previewForUpgrade(e); };
+      grid.append(card);
+    }
+    updateDoMoveButton();
+  }
+
+  function toggleUpgradeSelection(e) {
+    const idx = upgradeState.selected.findIndex(x => x.name === e.name);
+    if (idx >= 0) {
+      upgradeState.selected.splice(idx, 1);
+    } else {
+      if (upgradeState.selected.length >= 2) {
+        alert('最多只能选择 2 张行驶里程数照片。如需更换，请先取消已选项。');
+        return;
+      }
+      upgradeState.selected.push(e);
+    }
+    render();
+  }
+
+  function updateDoMoveButton() {
+    const btn = $('#doMoveBtn');
+    if (!btn) return;
+    btn.disabled = upgradeState.selected.length !== 2;
+  }
+
+  function doMoveMileage() {
+    if (upgradeState.selected.length !== 2) return;
+    const [e1, e2] = upgradeState.selected;
+    askMileageForPhoto(e1, 1, val1 => {
+      askMileageForPhoto(e2, 2, val2 => {
+        const sorted = [
+          { entry: e1, value: val1 },
+          { entry: e2, value: val2 }
+        ].sort((a, b) => a.value - b.value);
+
+        const ext = sorted[0].entry.name.match(/\.[^.]+$/)[0];
+        const startName = '行驶里程数照片/起始行驶里程-' + sorted[0].value + ext;
+        const endName = '行驶里程数照片/终止行驶里程-' + sorted[1].value + ext;
+
+        if (entries.some(x => x.name === startName || x.name === endName)) {
+          alert('目标文件名已存在：' + startName + ' 或 ' + endName);
+          return;
+        }
+
+        // 创建目录条目（如果不存在）
+        if (!folders.has('行驶里程数照片')) {
+          entries.push({ name: '行驶里程数照片/', isDir: true, method: 0, compressedSize: 0, size: 0, offset: 0, bytes: new Uint8Array(0) });
+          prepareFolders();
+        }
+
+        // 转移：复制条目到新名称，标记原条目为工作照片删除
+        const startEntry = { ...sorted[0].entry, name: startName };
+        const endEntry = { ...sorted[1].entry, name: endName };
+        entries.push(startEntry, endEntry);
+
+        const workIdx1 = entries.findIndex(x => x.name === sorted[0].entry.name);
+        const workIdx2 = entries.findIndex(x => x.name === sorted[1].entry.name);
+        const deleted = [];
+        [workIdx2, workIdx1].sort((a, b) => b - a).forEach(idx => {
+          if (idx >= 0) deleted.push(entries.splice(idx, 1)[0]);
+        });
+
+        upgradeState.moved.push(
+          { originalName: sorted[0].entry.name, newName: startName, entry: startEntry },
+          { originalName: sorted[1].entry.name, newName: endName, entry: endEntry }
+        );
+        upgradeState.workDeleted.push(...deleted.map(e => ({ name: e.name, entry: e })));
+        upgradeState.selected = [];
+        updateHistoryButtons();
+        render();
+      });
+    });
+  }
+
+  // 在图片预览窗口中对着照片输入里程数
+  async function askMileageForPhoto(e, step, callback) {
+    if (!imageExt.test(e.name)) return;
+    try {
+      const d = await data(e);
+      currentFile = e;
+      $('#imgWrap').style.display = 'none';
+      $('#fullImage').style.display = 'none';
+      $('#previewText').style.display = 'none';
+      resetZoom();
+      const img = $('#fullImage');
+      img.draggable = false;
+      img.ondragstart = ev => ev.preventDefault();
+      img.src = URL.createObjectURL(new Blob([d]));
+      imageUrls.push(img.src);
+      $('#imgWrap').style.display = 'flex';
+      $('#fullImage').style.display = 'block';
+
+      const pa = $('#previewActions');
+      pa.innerHTML = '';
+      const bar = document.createElement('div');
+      bar.className = 'mileage-input-bar';
+      bar.innerHTML = '<div class="input-row">'
+                    + '<label>里程数：</label>'
+                    + '<input id="mileageInput" type="text" inputmode="numeric" placeholder="非负整数" autocomplete="off">'
+                    + '</div>'
+                    + '<div class="btn-row">'
+                    + '<button id="rotateBtn" type="button">旋转</button>'
+                    + '<button id="mileageNextBtn">' + (step === 1 ? '下一张' : '确定转移') + '</button>'
+                    + '</div>';
+      pa.append(bar);
+      $('#rotateBtn').onclick = (ev) => { ev.stopPropagation(); rotatePhoto(); };
+
+      // 输入里程数时不需要右侧审核面板
+      const reviewPanel = $('.review-panel');
+      if (reviewPanel) reviewPanel.style.display = 'none';
+
+      const input = $('#mileageInput');
+      const btn = $('#mileageNextBtn');
+      input.focus();
+
+      const submit = () => {
+        const v = input.value.trim();
+        if (!/^\d+$/.test(v)) {
+          alert('里程数只能输入非负整数。');
+          input.focus();
+          return;
+        }
+        closePreview();
+        callback(parseInt(v, 10));
+      };
+      btn.onclick = (ev) => { ev.stopPropagation(); submit(); };
+      input.onkeydown = ev => {
+        if (ev.key === 'Enter') submit();
+      };
+      $('#preview').classList.add('show');
+    } catch (err) { alert('文件无法读取：' + err.message); }
+  }
+
+  function undoMoveMileage() {
+    if (!upgradeState.moved.length) return;
+    // 一次性撤销最近一轮转移（可能包含 2 张）
+    const moved = upgradeState.moved.splice(-2);
+    const deleted = upgradeState.workDeleted.splice(-2);
+    moved.forEach(m => {
+      const idx = entries.findIndex(e => e.name === m.newName);
+      if (idx >= 0) entries.splice(idx, 1);
+    });
+    deleted.forEach(d => {
+      entries.push(d.entry);
+    });
+    // 重新计算 folder 集合
+    prepareFolders();
+    updateHistoryButtons();
+    render();
+  }
+
+  function startUpgrade() {
+    if (!currentZipFileName) return;
+    if (!isLegacyZip()) { alert('当前 ZIP 已经是新版结构，无需升级。'); return; }
+    const work = getAllWorkPhotos();
+    if (!work.length) { alert('未找到任何“工作照片”，无法升级。'); return; }
+    upgradeState.active = true;
+    selected = '';
+    updateHistoryButtons();
+    render();
+  }
+
+  async function saveAndExportUpgrade() {
+    if (upgradeState.moved.length !== 2) return;
+    await exportZip();
+    resetUpgradeState();
+    updateHistoryButtons();
+    render();
+  }
+
+  // 升级向导中双击预览照片（不进入选中逻辑）
+  async function previewForUpgrade(e) {
+    if (!imageExt.test(e.name)) return;
+    try {
+      const d = await data(e);
+      currentFile = e;
+      $('#imgWrap').style.display = 'none';
+      $('#fullImage').style.display = 'none';
+      $('#previewText').style.display = 'none';
+      resetZoom();
+      const img = $('#fullImage');
+      img.draggable = false;
+      img.ondragstart = ev => ev.preventDefault();
+      img.src = URL.createObjectURL(new Blob([d]));
+      imageUrls.push(img.src);
+      $('#imgWrap').style.display = 'flex';
+      $('#fullImage').style.display = 'block';
+      const pa = $('#previewActions');
+      pa.innerHTML = '';
+      const rotateBtn = document.createElement('button');
+      rotateBtn.textContent = '旋转';
+      rotateBtn.onclick = (ev) => { ev.stopPropagation(); rotatePhoto(); };
+      const selectBtn = document.createElement('button');
+      selectBtn.textContent = '选择此照片';
+      selectBtn.onclick = () => {
+        closePreview();
+        if (!upgradeState.selected.some(x => x.name === e.name)) toggleUpgradeSelection(e);
+      };
+      pa.append(rotateBtn, selectBtn);
+      $('#preview').classList.add('show');
+    } catch (err) { alert('文件无法读取：' + err.message); }
+  }
+
+  // 根据每条线路实际工作照片数量，更新 txt 中对应“照片：”行的工作照片数
+  function updateLinePhotoCounts(text) {
+    // 按“第X条线路：”分块
+    const lineRegex = /第\d+条线路[：:]\s*(.+?)(?:\n|$)/g;
+    let match;
+    const lineNames = [];
+    while ((match = lineRegex.exec(text)) !== null) {
+      lineNames.push(match[1].trim());
+    }
+    if (!lineNames.length) return text;
+
+    // 为每个线路名称计算其工作照片实际数量
+    const workCounts = {};
+    for (const lineName of lineNames) {
+      const count = entries.filter(e => {
+        if (!imageExt.test(e.name) || e.isDir) return false;
+        if (immediateFolder(e.name) !== '工作照片') return false;
+        // 工作照片文件夹路径包含该线路名
+        return e.name.includes(lineName);
+      }).length;
+      workCounts[lineName] = count;
+    }
+
+    // 逐块替换：每个线路块内的“照片：”行只替换一次
+    let result = '';
+    let lastIndex = 0;
+    const blockRegex = /(第\d+条线路[：:]\s*(.+?)(?:\n|$))([\s\S]*?)(?=(第\d+条线路[：:]|当日汇总工作内容[：:]|$))/g;
+    while ((match = blockRegex.exec(text)) !== null) {
+      const fullMatch = match[0];
+      const lineName = match[2].trim();
+      const blockStart = match.index;
+      let block = fullMatch;
+      const count = workCounts[lineName];
+      if (typeof count === 'number') {
+        block = block.replace(/照片[：:]\s*起止公里标照片\d+张、所有公里标照片\d+张[（(].*?[)）]、工作照片\d+张/,
+          m => m.replace(/工作照片\d+张/, '工作照片' + count + '张'));
+      }
+      result += text.slice(lastIndex, blockStart) + block;
+      lastIndex = blockRegex.lastIndex;
+    }
+    result += text.slice(lastIndex);
+    return result;
+  }
+
+  // 更新/插入行驶里程数段落，统一放在“当日汇总工作内容：”段落后
+  function updateMileageSection(text, mileageCount, mileageStart, mileageEnd, mileageDistance) {
+    if (!mileageCount) return text;
+
+    const mileageLines = [];
+    if (mileageStart !== null) mileageLines.push('起始行驶里程数：' + mileageStart + '公里');
+    if (mileageEnd !== null) mileageLines.push('终止行驶里程数：' + mileageEnd + '公里');
+    if (mileageDistance !== '') mileageLines.push('合计行驶里程数：' + mileageDistance + '公里');
+    mileageLines.push('行驶里程数照片：' + mileageCount + '张');
+
+    const hasAny = /(起始|终止|合计)行驶里程数[：:]\s*\d+公里/.test(text) || /行驶里程数照片[：:]\s*\d+张/.test(text);
+
+    if (hasAny) {
+      // 新版/已升级：逐行替换
+      if (mileageStart !== null) text = text.replace(/起始行驶里程数[：:]\s*\d+公里/, '起始行驶里程数：' + mileageStart + '公里');
+      if (mileageEnd !== null) text = text.replace(/终止行驶里程数[：:]\s*\d+公里/, '终止行驶里程数：' + mileageEnd + '公里');
+      if (mileageDistance !== '') text = text.replace(/合计行驶里程数[：:]\s*\d+公里/, '合计行驶里程数：' + mileageDistance + '公里');
+      text = text.replace(/行驶里程数照片[：:]\s*\d+张/, '行驶里程数照片：' + mileageCount + '张');
+      return text;
+    }
+
+    // 旧版：在“当日汇总工作内容：”段落后插入
+    if (/当日汇总工作内容[：:]\n/.test(text)) {
+      text = text.replace(/(当日汇总工作内容[：:]\n)([\s\S]*?)(\n?)(?=合计公里数[：:]|$)/,
+        '$1$2\n' + mileageLines.join('\n') + '\n');
+    } else {
+      // 兜底：在“合计公里数：”前插入
+      text = text.replace(/(\n?合计公里数[：:])/, '\n' + mileageLines.join('\n') + '\n$1');
+    }
+    return text;
   }
 
   // 判断文件所属的直接文件夹名
@@ -911,10 +1452,13 @@
     $('#previewActions').innerHTML = '';
     resetZoom();
     currentFile = null;
+    // 关闭预览时恢复右侧审核面板
+    const reviewPanel = $('.review-panel');
+    if (reviewPanel) reviewPanel.style.display = '';
   }
 
   function resetZoom() {
-    zoomState = { scale: 1, panX: 0, panY: 0, dragging: false, lastX: 0, lastY: 0 };
+    zoomState = { scale: 1, panX: 0, panY: 0, rotation: 0, dragging: false, lastX: 0, lastY: 0 };
     applyZoom();
   }
 
@@ -922,8 +1466,13 @@
     const img = $('#fullImage');
     const wrap = $('#imgWrap');
     if (!img || !wrap) return;
-    img.style.transform = 'translate(' + zoomState.panX + 'px, ' + zoomState.panY + 'px) scale(' + zoomState.scale + ')';
+    img.style.transform = 'translate(' + zoomState.panX + 'px, ' + zoomState.panY + 'px) scale(' + zoomState.scale + ') rotate(' + zoomState.rotation + 'deg)';
     $('#zoomInfo').textContent = Math.round(zoomState.scale * 100) + '%';
+  }
+
+  function rotatePhoto() {
+    zoomState.rotation = (zoomState.rotation + 90) % 360;
+    applyZoom();
   }
 
   function zoomIn() {
@@ -1136,6 +1685,7 @@
     $('#redoBtn').disabled = !redoStack.length;
     $('#resetBtn').disabled = !undoStack.length && !redoStack.length;
     $('#exportBtn').disabled = !currentZipFileName;
+    $('#upgradeBtn').disabled = !currentZipFileName || upgradeState.active;
     updateStatusBar();
   }
 
@@ -1164,6 +1714,7 @@
       undoStack = [];
       redoStack = [];
       modifiedKmNames.clear();
+      resetUpgradeState();
       $('#zipName').textContent = f.name;
       $('#zipStats').textContent = entries.length + ' 个文件 · ' + fmtSize(f.size);
       updateStatusBar();
@@ -1273,14 +1824,12 @@
         text = text.replace(/公里数[：:]\s*[\d.]+/, '公里数：' + distance);
         text = text.replace(/合计公里数[：:]\s*[\d.]+/, '合计公里数：' + distance);
       }
-      text = text.replace(/照片[：:]\s*起止公里标照片\d+张、所有公里标照片\d+张[（(].*?[)）]、工作照片\d+张/,
-            '照片：起止公里标照片' + qizhiCount + '张、所有公里标照片' + allKmEntries.length + '张' + kmPart + '、工作照片' + workEntries.length + '张');
-      if (mileageEntries.length) {
-        text = text.replace(/行驶里程数照片[：:]\s*\d+张/, '行驶里程数照片：' + mileageEntries.length + '张');
-        if (mileageStart !== null) text = text.replace(/起始行驶里程数[：:]\s*\d+公里/, '起始行驶里程数：' + mileageStart + '公里');
-        if (mileageEnd !== null) text = text.replace(/终止行驶里程数[：:]\s*\d+公里/, '终止行驶里程数：' + mileageEnd + '公里');
-        if (mileageDistance !== '') text = text.replace(/合计行驶里程数[：:]\s*\d+公里/, '合计行驶里程数：' + mileageDistance + '公里');
-      }
+
+      // 按每条线路更新“照片：”行中的工作照片数量
+      text = updateLinePhotoCounts(text);
+
+      // 更新/插入行驶里程数段落（统一放在“当日汇总工作内容：”段落后）
+      text = updateMileageSection(text, mileageEntries.length, mileageStart, mileageEnd, mileageDistance);
 
       txtEntry.bytes = new TextEncoder().encode(text);
       txtEntry.size = txtEntry.bytes.length;
@@ -1434,6 +1983,7 @@
   $('#redoBtn').onclick = redo;
   $('#resetBtn').onclick = resetAll;
   $('#exportBtn').onclick = exportZip;
+  $('#upgradeBtn').onclick = startUpgrade;
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
